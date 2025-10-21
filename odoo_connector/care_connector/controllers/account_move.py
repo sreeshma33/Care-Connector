@@ -7,8 +7,9 @@ from ..resources.account_move import AccountUtility
 
 class AccountMove(http.Controller):
 
-    @http.route('/api/account/move', type='json', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/account/move', type='http', auth='public', methods=['POST'], csrf=False)
     def account_move(self, **kwargs):
+        print("=================")
         try:
             auth_header = request.httprequest.headers.get("Authorization")
             user_env = UserAuthentication.get_authenticated_user(auth_header)
@@ -18,18 +19,19 @@ class AccountMove(http.Controller):
             account_move = AccountUtility.get_or_create_account_move(user_env, request_data)
             print("account_move==",account_move)
 
-            return {
-                    "success": True,
-                    "status":200,
-                    "message": "Invoice created successfully",
-                    "payment": {
-                        "id": account_move.id,
-                        "name": account_move.name,
-                        "partner": account_move.partner_id.name,
-                        "invoice_date": str(account_move.invoice_date),
-                        "amount_total": account_move.amount_total,
-                    }
+            json_response = {
+                "success": True,
+                "message": "Invoice created successfully",
+                "payment": {
+                    "id": account_move.id,
+                    "name": account_move.name,
+                    "partner": account_move.partner_id.name,
+                    "invoice_date": str(account_move.invoice_date),
+                    "amount_total": account_move.amount_total,
                 }
+            }
+            return request.make_json_response(json_response, status=200)
+
 
         except ValueError as e:
             print("Unexpected error:", e)

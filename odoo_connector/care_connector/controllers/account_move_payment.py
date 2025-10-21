@@ -7,7 +7,7 @@ from ..resources.account_move_payment import InvoicePaymentUtility
 
 
 class AccountMovePayment(http.Controller):
-    @http.route('/api/account/move/payment', type='json', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/account/move/payment', type='http', auth='public', methods=['POST'], csrf=False)
     def account_move_payment(self, **kwargs):
         try:
             auth_header = request.httprequest.headers.get("Authorization")
@@ -16,8 +16,7 @@ class AccountMovePayment(http.Controller):
             request_data = AccountMovePaymentApiRequest(**data)
             account_payment = InvoicePaymentUtility.get_or_create_invoice_payment(user_env, request_data)
 
-            return Response(
-                json.dumps({
+            json_response= {
                     "success": True,
                     "message": "Payment processed successfully",
                     "payment": {
@@ -30,12 +29,12 @@ class AccountMovePayment(http.Controller):
                         "state": account_payment.state,
                         "date": str(account_payment.date),
                     },
-                }),
-                status=200,
-                mimetype="application/json"
-            )
+                }
+            return request.make_json_response(json_response, status=200)
 
         except ValueError as e:
+            print("hiii")
+            print("--e--",e)
             return Response(
                 json.dumps({"success": False, "error": str(e)}),
                 status=400,

@@ -8,7 +8,7 @@ from ..resources.res_partner import PartnerUtility
 
 class ResPartner(http.Controller):
 
-    @http.route('/api/add/partner', type='json', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/add/partner', type='http', auth='public', methods=['POST'], csrf=False)
     def create_update_partner(self, **kwargs):
         try:
             auth_header = request.httprequest.headers.get("Authorization")
@@ -17,7 +17,7 @@ class ResPartner(http.Controller):
             request_data = PartnerData(**data)
             res_partner = PartnerUtility.get_or_create_partner(user_env, request_data)
 
-            return{
+            json_response = {
                     'status': 200,
                     "success": True,
                     "message": "Product created successfully",
@@ -27,7 +27,7 @@ class ResPartner(http.Controller):
                         "x_care_id": res_partner.x_care_id,
                     }
             }
-
+            return request.make_json_response(json_response, status=200)
         except ValueError as e:
             return Response(
                 json.dumps({"success": False, "error": str(e)}),
